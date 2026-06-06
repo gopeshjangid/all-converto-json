@@ -1,0 +1,113 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "all-converto-json"
+version = "1.0.0"
+description = "An enhanced document converter that structures PDFs, images, and office files directly into formatted JSON payloads."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+keywords = []
+authors = [
+  { name = "Gopesh Jangid", email = "gopesh.jangid@gmail.com" },
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: Implementation :: CPython",
+  "Programming Language :: Python :: Implementation :: PyPy",
+]
+dependencies = [
+  "beautifulsoup4",
+  "requests",
+  "markdownify",
+  "magika~=0.6.1",
+  "charset-normalizer",
+  "defusedxml",
+]
+
+[project.optional-dependencies]
+all = [
+  "python-pptx",
+  "mammoth~=1.11.0",
+  "pandas",
+  "openpyxl",
+  "xlrd",
+  "lxml",
+  "pdfminer.six>=20251230",
+  "pdfplumber>=0.11.9",
+  "olefile",
+  "pydub",
+  "SpeechRecognition",
+  "youtube-transcript-api~=1.0.0",
+  "azure-ai-documentintelligence",
+  "azure-ai-contentunderstanding>=1.2.0b1",
+  "azure-identity",
+]
+pptx = ["python-pptx"]
+docx = ["mammoth~=1.11.0", "lxml"]
+xlsx = ["pandas", "openpyxl"]
+xls = ["pandas", "xlrd"]
+pdf = ["pdfminer.six>=20251230", "pdfplumber>=0.11.9"]
+outlook = ["olefile"]
+audio-transcription = ["pydub", "SpeechRecognition"]
+youtube-transcription = ["youtube-transcript-api"]
+az-doc-intel = ["azure-ai-documentintelligence", "azure-identity"]
+# >=1.2.0b1 required for to_llm_input() helper used by ContentUnderstandingConverter
+az-content-understanding = ["azure-ai-contentunderstanding>=1.2.0b1", "azure-identity"]
+
+[project.urls]
+Documentation = "https://github.com/gopeshjangid/all-converto-json#readme"
+Issues = "https://github.com/gopeshjangid/all-converto-json/issues"
+Source = "https://github.com/gopeshjangid/all-converto-json"
+
+[project.scripts]
+all-converto-json = "all_converto_json.__main__:main"
+all_converto_json = "all_converto_json.__main__:main"
+
+[tool.hatch.envs.default]
+features = ["all"]
+
+[tool.hatch.envs.hatch-test]
+features = ["all"]
+extra-dependencies = [
+  "openai",
+]
+
+[tool.hatch.envs.types]
+features = ["all"]
+extra-dependencies = [
+  "openai",
+  "mypy>=1.0.0",
+]
+
+[tool.hatch.envs.types.scripts]
+check = "mypy --install-types --non-interactive --ignore-missing-imports {args:src/all_converto_json tests}"
+
+[tool.coverage.run]
+source_pkgs = ["all_converto_json", "tests"]
+branch = true
+parallel = true
+omit = [
+  "src/all_converto_json/__about__.py",
+]
+
+[tool.coverage.paths]
+all_converto_json = ["src/all_converto_json", "*/all_converto_json/src/all_converto_json"]
+tests = ["tests", "*/all_converto_json/tests"]
+
+[tool.coverage.report]
+exclude_lines = [
+  "no cov",
+  "if __name__ == .__main__.:",
+  "if TYPE_CHECKING:",
+]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src/all_converto_json"]
